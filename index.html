@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!--
+    Replaced by `flutter build web --base-href`. The web app is its own site
+    (webapp/), served from the root, so it is built with --base-href / .
+  -->
+  <base href="/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="JomJohor in your browser — learn the stories of Johor's places, play quizzes and collect passport stamps.">
+  <meta name="theme-color" content="#CE1126">
+
+  <!-- Web app meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <!-- iPhone and iPad (Safari has no app store entry for us): "Add to Home
+       Screen" opens the app full-screen with its own icon. -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="JomJohor">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>JomJohor</title>
+  <link rel="manifest" href="manifest.json">
+
+  <!--
+    No MapLibre GL JS tags here, on purpose. Since maplibre_gl 0.27 the plugin
+    imports the exact GL JS build it is tested against (version 6, from unpkg)
+    before the first map is built. A pinned <script> left on this page wins
+    over that and silently keeps the app on the version-5 engine the plugin's
+    interop is no longer written for. GL JS 6 needs WebGL2, so Safari/iOS
+    before 15 shows no map.
+  -->
+
+  <style>
+    html, body { margin: 0; height: 100%; background: #FFFDFC; }
+    /* Shown while the engine downloads; removed on Flutter's first frame. */
+    #mmw-loading {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 18px;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #002B7F; transition: opacity .3s ease;
+    }
+    #mmw-loading img { width: 72px; height: 72px; border-radius: 18px; }
+    #mmw-loading p { margin: 0; font-size: 15px; color: #565C73; }
+    #mmw-loading .bar {
+      width: 160px; height: 4px; border-radius: 2px; overflow: hidden;
+      background: #DDD0C2;
+    }
+    #mmw-loading .bar::after {
+      content: ""; display: block; width: 40%; height: 100%;
+      background: #CE1126; border-radius: 2px;
+      animation: mmw-slide 1.1s ease-in-out infinite;
+    }
+    @keyframes mmw-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+    @media (prefers-reduced-motion: reduce) {
+      #mmw-loading .bar::after { animation: none; width: 100%; }
+    }
+    #mmw-loading.done { opacity: 0; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <div id="mmw-loading" role="status" aria-live="polite">
+    <img src="icons/Icon-192.png" alt="">
+    <div class="bar"></div>
+    <p id="mmw-msg">Loading JomJohor…</p>
+  </div>
+  <noscript><style>#mmw-loading{display:none}</style><p style="font-family:sans-serif;text-align:center;margin-top:40vh">JomJohor needs JavaScript. Please turn it on and reload.</p></noscript>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var el = document.getElementById('mmw-loading');
+      if (!el) return;
+      el.classList.add('done');
+      setTimeout(function () { el.remove(); }, 400);
+    });
+    // Slow or blocked download (offline, very old browser): say so and offer a retry
+    // instead of an endless bar. Cleared by the first frame above.
+    setTimeout(function () {
+      var el = document.getElementById('mmw-loading'), m = document.getElementById('mmw-msg');
+      if (!el || !m || el.classList.contains('done')) return;
+      m.innerHTML = 'Still loading. Check your connection, or <a href="" style="color:#CE1126">reload</a>.';
+    }, 25000);
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
